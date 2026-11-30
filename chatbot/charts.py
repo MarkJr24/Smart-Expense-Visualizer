@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from utils.helpers import load_data
 
+
 def draw_category_chart():
     # Use centralized loader that already handles multiple sources and paths
     df = load_data()

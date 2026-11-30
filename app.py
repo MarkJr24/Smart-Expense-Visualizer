@@ -1,4 +1,4 @@
-import streamlit as st # type: ignore
+import streamlit as st  # type: ignore
 import pandas as pd
 from components.sidebar import sidebar
 from components.calendar_view import calendar_view
@@ -19,11 +19,12 @@ st.set_page_config(
     page_title="Smart Expense Visualizer",
     page_icon="💰",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
 # Full dark theme with high-contrast text
-st.markdown("""
+st.markdown(
+    """
 <style>
     html, body, [data-testid="stAppViewContainer"] { background-color: #0b1120; }
     .main .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1200px; background: transparent; }
@@ -94,40 +95,45 @@ st.markdown("""
     /* Ensure general text is light */
     .stMarkdown, .stText, .stDataFrame, .stTable, .stExpander, .stContainer, .stColumn, .stTabs, .stSidebar { color: #e5e7eb !important; }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # Beautiful header
-st.markdown("""
+st.markdown(
+    """
 <div class="main-header">
     <h1>💰 Smart Expense Visualizer</h1>
     <p>Your Personal Finance Dashboard with AI-Powered Insights</p>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # Load data
 data = load_data()
 
 # Display quick stats
 if not data.empty:
-    total_expenses = data['Amount'].sum()
+    total_expenses = data["Amount"].sum()
     total_transactions = len(data)
-    avg_expense = data['Amount'].mean()
-    
+    avg_expense = data["Amount"].mean()
+
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
         st.metric("💰 Total Expenses", f"₹{total_expenses:,.0f}")
-    
+
     with col2:
         st.metric("📊 Transactions", f"{total_transactions}")
-    
+
     with col3:
         st.metric("📈 Average per Transaction", f"₹{avg_expense:,.0f}")
-    
+
     with col4:
-        if 'Date' in data.columns:
-            data['Date'] = pd.to_datetime(data['Date'], errors='coerce')
-            active_days = len(data['Date'].dt.date.unique())
+        if "Date" in data.columns:
+            data["Date"] = pd.to_datetime(data["Date"], errors="coerce")
+            active_days = len(data["Date"].dt.date.unique())
             st.metric("📅 Active Days", f"{active_days}")
         else:
             st.metric("📅 Active Days", "N/A")
@@ -136,14 +142,16 @@ if not data.empty:
 sidebar()
 
 # Main tabs with beautiful styling
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "📅 Calendar View", 
-    "📊 Charts & Analytics", 
-    "🧠 Smart Insights", 
-    "🛠 Add/Edit Expenses", 
-    "📤 Export & Reports",
-    "🤖 AI Chatbot"
-])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+    [
+        "📅 Calendar View",
+        "📊 Charts & Analytics",
+        "🧠 Smart Insights",
+        "🛠 Add/Edit Expenses",
+        "📤 Export & Reports",
+        "🤖 AI Chatbot",
+    ]
+)
 
 with tab1:
     calendar_view(data)

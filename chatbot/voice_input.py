@@ -1,5 +1,6 @@
 import speech_recognition as sr
 
+
 def capture_voice_input():
     recognizer = sr.Recognizer()
     with sr.Microphone() as source:

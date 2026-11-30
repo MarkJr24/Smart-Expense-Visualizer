@@ -66,15 +66,13 @@ def chatbot_tab() -> None:
     ]
     shown_prompts = set()
     cols = st.columns(3)
-    j = 0
-    for prompt in suggestions:
+    for j, prompt in enumerate(suggestions):
         plow = prompt.strip().lower()
         if plow in shown_prompts or not plow:
             continue
         if cols[j % 3].button(prompt, key=f"chat_suggest_{j}"):
             user_input = prompt
         shown_prompts.add(plow)
-        j += 1
 
     # Dynamic suggestions based on your data (top categories)
     try:
@@ -86,8 +84,7 @@ def chatbot_tab() -> None:
             if top_categories:
                 st.markdown("**Based on your data:**")
                 dcols = st.columns(3)
-                k = 0
-                for cat in top_categories:
+                for k, cat in enumerate(top_categories):
                     prompt = f"{str(cat).strip().lower()} expenses"
                     plow = prompt
                     if plow in shown_prompts or not plow:
@@ -95,7 +92,6 @@ def chatbot_tab() -> None:
                     if dcols[k % 3].button(prompt, key=f"chat_dyn_{k}"):
                         user_input = prompt
                     shown_prompts.add(plow)
-                    k += 1
     except Exception:
         pass
 
@@ -116,14 +112,15 @@ def chatbot_tab() -> None:
                 all_cats = (
                     df["Category"].astype(str).str.title().dropna().unique().tolist()
                 )
-                more_prompts.extend([f"{str(c).strip().lower()} expenses" for c in all_cats])
+                more_prompts.extend(
+                    [f"{str(c).strip().lower()} expenses" for c in all_cats]
+                )
         except Exception:
             pass
 
         ecols = st.columns(3)
         local_seen = set()
-        m = 0
-        for prompt in more_prompts:
+        for m, prompt in enumerate(more_prompts):
             plow = str(prompt).strip().lower()
             if not plow or plow in shown_prompts or plow in local_seen:
                 continue
@@ -131,7 +128,6 @@ def chatbot_tab() -> None:
                 user_input = prompt
             shown_prompts.add(plow)
             local_seen.add(plow)
-            m += 1
 
     if not ai_key:
         st.info(
@@ -150,9 +146,7 @@ def chatbot_tab() -> None:
 
     # Show last interaction if present and no new input this run
     if not user_input and "chatbot_last_response" in st.session_state:
-        st.markdown(
-            f"**You said:** {st.session_state.get('chatbot_last_input','')}"
-        )
+        st.markdown(f"**You said:** {st.session_state.get('chatbot_last_input', '')}")
         st.markdown(f"**Bot:** {st.session_state['chatbot_last_response']}")
 
     # --- Show Chart Button

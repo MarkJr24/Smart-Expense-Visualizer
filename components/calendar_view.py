@@ -1,13 +1,12 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
-from datetime import datetime, timedelta
-import numpy as np
+
 
 def calendar_view(data):
     # Custom CSS for beautiful styling
-    st.markdown("""
+    st.markdown(
+        """
     <style>
     .calendar-container {
         background: #0f172a;
@@ -112,103 +111,126 @@ def calendar_view(data):
         text-shadow: none !important;
     }
     </style>
-    """, unsafe_allow_html=True)
-    
+    """,
+        unsafe_allow_html=True,
+    )
+
     st.markdown("## 📅 Calendar View")
-    
+
     # Check if data is empty
     if data.empty:
-        st.info("📊 No expense data available yet. Add some expenses to see the calendar view!")
+        st.info(
+            "📊 No expense data available yet. Add some expenses to see the calendar view!"
+        )
         return
-    
+
     # Check if required columns exist
-    if 'Date' not in data.columns or 'Category' not in data.columns or 'Amount' not in data.columns:
-        st.warning("⚠️ Data format issue. Please ensure your data has 'Date', 'Category', and 'Amount' columns.")
+    if (
+        "Date" not in data.columns
+        or "Category" not in data.columns
+        or "Amount" not in data.columns
+    ):
+        st.warning(
+            "⚠️ Data format issue. Please ensure your data has 'Date', 'Category', and 'Amount' columns."
+        )
         return
-    
+
     try:
         # Convert Date column to datetime
-        data['Date'] = pd.to_datetime(data['Date'], errors='coerce')
-        
+        data["Date"] = pd.to_datetime(data["Date"], errors="coerce")
+
         # Remove rows with invalid dates
-        data = data.dropna(subset=['Date'])
-        
+        data = data.dropna(subset=["Date"])
+
         if data.empty:
             st.warning("⚠️ No valid date data found. Please check your date format.")
             return
-        
+
         # Calculate statistics
-        total_expenses = data['Amount'].sum()
-        total_days = len(data['Date'].dt.date.unique())
+        total_expenses = data["Amount"].sum()
+        total_days = len(data["Date"].dt.date.unique())
         avg_daily = total_expenses / total_days if total_days > 0 else 0
-        max_daily = data.groupby(data['Date'].dt.date)['Amount'].sum().max()
-        min_daily = data.groupby(data['Date'].dt.date)['Amount'].sum().min()
-        
+        max_daily = data.groupby(data["Date"].dt.date)["Amount"].sum().max()
+        data.groupby(data["Date"].dt.date)["Amount"].sum().min()
+
         # Beautiful metrics display
         col1, col2, col3, col4 = st.columns(4)
-        
+
         with col1:
-            st.markdown(f"""
+            st.markdown(
+                f"""
             <div class="metric-card">
                 <div class="metric-value">₹{total_expenses:,.0f}</div>
                 <div class="metric-label">Total Expenses</div>
             </div>
-            """, unsafe_allow_html=True)
-        
+            """,
+                unsafe_allow_html=True,
+            )
+
         with col2:
-            st.markdown(f"""
+            st.markdown(
+                f"""
             <div class="metric-card">
                 <div class="metric-value">{total_days}</div>
                 <div class="metric-label">Active Days</div>
             </div>
-            """, unsafe_allow_html=True)
-        
+            """,
+                unsafe_allow_html=True,
+            )
+
         with col3:
-            st.markdown(f"""
+            st.markdown(
+                f"""
             <div class="metric-card">
                 <div class="metric-value">₹{avg_daily:,.0f}</div>
                 <div class="metric-label">Daily Average</div>
             </div>
-            """, unsafe_allow_html=True)
-        
+            """,
+                unsafe_allow_html=True,
+            )
+
         with col4:
-            st.markdown(f"""
+            st.markdown(
+                f"""
             <div class="metric-card">
                 <div class="metric-value">₹{max_daily:,.0f}</div>
                 <div class="metric-label">Highest Day</div>
             </div>
-            """, unsafe_allow_html=True)
-        
+            """,
+                unsafe_allow_html=True,
+            )
+
         st.markdown("<br>", unsafe_allow_html=True)
-        
+
         # Create a beautiful daily spending trend chart
-        daily_totals = data.groupby(data['Date'].dt.date)['Amount'].sum().reset_index()
-        daily_totals.columns = ['Date', 'Amount']
-        
-        fig = px.line(daily_totals, x='Date', y='Amount', 
-                     title="Daily Spending Trend",
-                     color_discrete_sequence=['#FFFFFF'])
+        daily_totals = data.groupby(data["Date"].dt.date)["Amount"].sum().reset_index()
+        daily_totals.columns = ["Date", "Amount"]
+
+        fig = px.line(
+            daily_totals,
+            x="Date",
+            y="Amount",
+            title="Daily Spending Trend",
+            color_discrete_sequence=["#FFFFFF"],
+        )
         fig.update_layout(
-            plot_bgcolor='rgba(0,0,0,0)',
-            paper_bgcolor='rgba(0,0,0,0)',
-            font=dict(color='#FFFFFF'),
+            plot_bgcolor="rgba(0,0,0,0)",
+            paper_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#FFFFFF"),
             title_font_size=20,
-            title_x=0.5
+            title_x=0.5,
         )
-        fig.update_traces(
-            line=dict(width=3),
-            marker=dict(size=8, color='#ff6b6b')
-        )
-        st.plotly_chart(fig, width='stretch')
-        
+        fig.update_traces(line=dict(width=3), marker=dict(size=8, color="#ff6b6b"))
+        st.plotly_chart(fig, width="stretch")
+
         # Group by date and display with beautiful cards
         st.markdown("## 📊 Daily Breakdown")
-        
+
         # Sort dates in descending order (most recent first)
-        for date in sorted(data['Date'].unique(), reverse=True):
-            day_data = data[data['Date'] == date]
-            day_total = day_data['Amount'].sum()
-            
+        for date in sorted(data["Date"].unique(), reverse=True):
+            day_data = data[data["Date"] == date]
+            day_total = day_data["Amount"].sum()
+
             # Determine amount styling based on spending level
             if day_total > avg_daily * 1.5:
                 amount_class = "amount-high"
@@ -219,35 +241,39 @@ def calendar_view(data):
             else:
                 amount_class = "amount-low"
                 day_icon = "💰"
-            
+
             # Create beautiful day header
-            st.markdown(f"""
+            st.markdown(
+                f"""
             <div class="day-header">
                 {day_icon} {date.strftime('%A, %d %B %Y')} - <span class="{amount_class}">₹{day_total:,.2f}</span>
             </div>
-            """, unsafe_allow_html=True)
-            
+            """,
+                unsafe_allow_html=True,
+            )
+
             # Display expenses in a 4-column grid of compact tiles
             category_colors = {
-                'Food': '#ef4444',
-                'Travel': '#3b82f6',
-                'Shopping': '#8b5cf6',
-                'Entertainment': '#f59e0b',
-                'Utilities': '#10b981',
-                'Health': '#f97316',
-                'Education': '#22c55e',
-                'Other': '#6b7280'
+                "Food": "#ef4444",
+                "Travel": "#3b82f6",
+                "Shopping": "#8b5cf6",
+                "Entertainment": "#f59e0b",
+                "Utilities": "#10b981",
+                "Health": "#f97316",
+                "Education": "#22c55e",
+                "Other": "#6b7280",
             }
 
             cols = st.columns(4)
             for i, (_, expense) in enumerate(day_data.iterrows()):
                 with cols[i % 4]:
-                    category = expense['Category']
-                    amount = expense['Amount']
-                    note = expense.get('Note', '')
-                    color = category_colors.get(category, '#6b7280')
+                    category = expense["Category"]
+                    amount = expense["Amount"]
+                    note = expense.get("Note", "")
+                    color = category_colors.get(category, "#6b7280")
 
-                    st.markdown(f"""
+                    st.markdown(
+                        f"""
                     <div class=\"expense-card\" style=\"min-height:84px;\">\
                         <div style=\"display:flex;justify-content:space-between;align-items:center;gap:8px;\">\
                             <div>\
@@ -258,27 +284,36 @@ def calendar_view(data):
                         <div style=\"margin-top:6px;color:#e5e7eb;font-size:12px;opacity:.9;\">{note if note else 'No note'}\
                         </div>\
                     </div>
-                    """, unsafe_allow_html=True)
-            
+                    """,
+                        unsafe_allow_html=True,
+                    )
+
             # Show category breakdown if multiple expenses
             if len(day_data) > 1:
-                category_breakdown = day_data.groupby('Category')['Amount'].sum().sort_values(ascending=False)
-                
+                category_breakdown = (
+                    day_data.groupby("Category")["Amount"]
+                    .sum()
+                    .sort_values(ascending=False)
+                )
+
                 st.markdown("**📊 Category Breakdown:**")
                 cols = st.columns(min(len(category_breakdown), 4))
-                
+
                 for i, (category, amount) in enumerate(category_breakdown.items()):
                     with cols[i % 4]:
-                        color = category_colors.get(category, '#95a5a6')
-                        st.markdown(f"""
+                        color = category_colors.get(category, "#95a5a6")
+                        st.markdown(
+                            f"""
                         <div style="text-align: center; padding: 10px; background: {color}20; border-radius: 8px; margin: 5px;">
                             <div style="font-weight: bold; color: {color};">{category}</div>
                             <div style="font-size: 1.1em; font-weight: bold;">₹{amount:,.0f}</div>
                         </div>
-                        """, unsafe_allow_html=True)
-            
+                        """,
+                            unsafe_allow_html=True,
+                        )
+
             st.markdown("<br>", unsafe_allow_html=True)
-        
+
     except Exception as e:
         st.error(f"Error displaying calendar view: {str(e)}")
         st.info("Please check your data format and try again.")
