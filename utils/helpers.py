@@ -60,7 +60,18 @@ DATA_PATH = _resolve_shared_data_path()
 def load_data():
     """Load expense data from multiple sources and merge them."""
     all_data = []
-    
+
+    # Initialize from sample data if DATA_PATH doesn't exist yet
+    if not os.path.exists(DATA_PATH):
+        sample_path = Path(__file__).parent.parent / "data" / "sample_expenses.csv"
+        if sample_path.exists():
+            try:
+                import shutil
+                Path(DATA_PATH).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(sample_path, DATA_PATH)
+            except Exception:
+                pass
+
     # 1. Load from main data/expenses.csv (if exists)
     if os.path.exists(DATA_PATH):
         try:
